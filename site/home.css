@@ -133,7 +133,9 @@ code {
 .masthead {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   justify-content: space-between;
+  gap: 4px 16px;
   padding: 56px 0 72px;
   user-select: none;
 }
@@ -146,6 +148,7 @@ code {
   display: flex;
   align-items: center;
   gap: 20px;
+  white-space: nowrap;
   font-size: var(--text-sm);
   color: var(--text-subtle);
 }
@@ -153,6 +156,7 @@ code {
 .quiet-button {
   position: relative;
   appearance: none;
+  text-decoration: none;
   border: 0;
   padding: 0;
   background: none;
@@ -518,7 +522,7 @@ h2 {
 }
 
 .checkout {
-  width: 280px;
+  width: min(280px, 100% - 62px); /* 62px: padding, border and a little air */
   margin: 0 auto;
   padding: 18px;
   border: 1px solid var(--border);
@@ -615,6 +619,12 @@ h2 {
 @media (max-width: 560px) {
   .masthead {
     padding-bottom: 48px;
+  }
+  .masthead-tools {
+    gap: 14px;
+  }
+  .wide-only {
+    display: none;
   }
   .prop {
     grid-template-columns: 1fr auto;

@@ -32,6 +32,7 @@
   "include": [
     "src",
     "site",
+    "tests",
     "vite.config.ts"
   ]
 }

@@ -2,6 +2,12 @@
 
 Hand-drawn highlights, brackets, side notes and figure callouts for articles, in plain JavaScript or React. Highlights, marks and brackets are drawn with [Rough Notation](https://roughnotation.com); callout loops and leader lines are drawn by this package.
 
+See it, and the docs, at [kacperkwapisz.github.io/penmarks](https://kacperkwapisz.github.io/penmarks/).
+
+```sh
+pnpm add penmarks
+```
+
 ## Plain JavaScript
 
 ```html
@@ -63,8 +69,11 @@ The package is written in TypeScript and ships its types.
 pnpm install
 pnpm dev          # home page at http://localhost:4817, plain-JS test page at /vanilla.html
 pnpm typecheck
+pnpm test         # Vitest with jsdom, in tests/
 pnpm build        # the package: dist/*.js and dist/*.d.ts
 pnpm build:site   # the home page: site-dist/
 ```
 
 The home page lives in `site/` and imports the library as `penmarks` and `penmarks/react`, the way an app would. `@/` points at `site/`.
+
+`pnpm install` turns on the pre-push hook in `.githooks/`, which runs every check above before a push. CI doesn't run on pushes: the Check workflow is started by hand, once per pull request before merging, and the Pages workflow checks and publishes the home page when `main` changes.

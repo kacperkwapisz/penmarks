@@ -74,6 +74,9 @@ const CSS = `
 :where([data-note]) { position: relative; }
 :where(mark[data-mark]) { background: none; color: inherit; }
 :where(.pm-mark) { position: relative; }
+/* Rough Notation sizes its layer 100px square; the drawing overflows it anyway,
+   and near the right edge the box itself would make the page scroll sideways. */
+:where(.pm-mark) > svg.rough-annotation { width: 0 !important; height: 0 !important; }
 :where(.pm-note) {
   font-family: var(--pm-font, "Biro Script Plus", "BiroScriptPlus", "Caveat", cursive);
   font-feature-settings: "ss03" on;
@@ -104,6 +107,7 @@ const CSS = `
 }
 
 :where([data-callouts], .pm-callouts) { position: relative; }
+:where(.pm-callouts) { counter-reset: pm-callout; }
 :where(.pm-ink) {
   position: absolute;
   inset: 0;
@@ -142,6 +146,7 @@ const CSS = `
   line-height: 1.1;
   color: var(--pm-ink, #e8345c);
   user-select: none;
+  counter-increment: pm-callout;
   opacity: 0;
 }
 :where([data-on] > .pm-callout-label) {
@@ -151,10 +156,28 @@ const CSS = `
 :where([data-callout-layout="below"] .pm-ink path[data-lead]) { display: none; }
 :where([data-callout-layout="below"] > .pm-callout-label) {
   position: static;
-  display: inline-block;
-  margin: 0.5rem 1rem 0 0;
+  display: block;
+  margin-top: 0.35rem;
   font-size: 1.15rem;
   transform: none;
+}
+/* Below the figure, labels are numbered to match the numbers by the loops. */
+:where([data-callout-layout="below"] > .pm-callout-label)::before {
+  content: counter(pm-callout);
+  display: inline-block;
+  min-width: 1.1em;
+}
+:where(.pm-ink text) {
+  font-family: var(--pm-font, "Biro Script Plus", "BiroScriptPlus", "Caveat", cursive);
+  font-feature-settings: "ss03" on;
+  font-size: 1.15rem;
+  fill: var(--pm-ink, #e8345c);
+  text-anchor: end;
+  opacity: 0;
+}
+:where([data-on] .pm-ink text) {
+  opacity: 1;
+  transition: opacity 0.35s ease calc(var(--i) * 0.45s + 0.55s);
 }
 :where(.pm-still, .pm-still *) { transition: none !important; }
 `;
@@ -172,6 +195,14 @@ export function resolveOptions(options: Partial<Options> = {}): Options {
   const o = { ...DEFAULTS, ...options };
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) o.animate = false;
   return o;
+}
+
+// Calls back whenever web fonts finish loading, because a new font moves text.
+export function onFontsLoaded(callback: () => void): Cleanup {
+  const fonts = typeof document === 'undefined' ? undefined : document.fonts;
+  if (!fonts?.addEventListener) return () => {};
+  fonts.addEventListener('loadingdone', callback);
+  return () => fonts.removeEventListener('loadingdone', callback);
 }
 
 // Calls back once, the first time the element is on screen.
@@ -216,10 +247,12 @@ export function attachMark(el: HTMLElement, spec: MarkSpec, o: Options): Cleanup
   // Rough Notation only watches the window and the mark itself, and inline
   // marks don't report size changes, so watch the paragraph around it too.
   const block = el.parentElement?.parentElement;
-  const ro = new ResizeObserver(() => {
+  const redraw = () => {
     if (mark.isShowing()) mark.show();
-  });
+  };
+  const ro = new ResizeObserver(redraw);
   if (block) ro.observe(block);
+  const stopFonts = onFontsLoaded(redraw);
 
   let padding = JSON.stringify(markPadding(o));
   const onResize = () => {
@@ -234,6 +267,7 @@ export function attachMark(el: HTMLElement, spec: MarkSpec, o: Options): Cleanup
   return () => {
     stop();
     ro.disconnect();
+    stopFonts();
     window.removeEventListener('resize', onResize);
     mark.remove();
   };
@@ -531,6 +565,11 @@ export function drawCallouts(c: CalloutDrawing, o: Options): void {
       `<g filter="url(#${c.id})" style="--i:${i}">` +
       `<path d="${loop}" pathLength="1"/>` +
       `<path d="${lead}" pathLength="1" data-lead/></g>`;
+    // Below the figure, a number left of each loop ties it to its label.
+    if (layout === 'below') {
+      const x = Math.max(r.cx - 1.13 * r.rx - 6, 4);
+      html += `<text x="${fmt(x)}" y="${fmt(r.cy + 6)}" style="--i:${i}">${i + 1}</text>`;
+    }
   });
   c.svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
   c.svg.innerHTML = html;
@@ -557,10 +596,12 @@ export function attachCallouts({ container, frame, svg, getTargets, getLabels }:
   const ro = new ResizeObserver(draw);
   ro.observe(frame);
   window.addEventListener('resize', draw);
+  const stopFonts = onFontsLoaded(draw);
 
   return () => {
     stop();
     ro.disconnect();
+    stopFonts();
     window.removeEventListener('resize', draw);
     svg.innerHTML = '';
   };

@@ -12,6 +12,9 @@ const seenIntro = sessionStorage.getItem(SEEN_KEY) === '1';
 sessionStorage.setItem(SEEN_KEY, '1');
 const intro: Partial<Options> | undefined = seenIntro ? { animate: false } : undefined;
 
+const REPO = 'https://github.com/kacperkwapisz/penmarks';
+const NPM = 'https://www.npmjs.com/package/penmarks';
+
 // One red pen for the single marks, like an editor's, instead of the default mix.
 const PEN = '#e8345c';
 // Full-strength marker yellow glares on a dark page.
@@ -53,7 +56,13 @@ function CopyMarkdown() {
         setTimeout(() => setCopied(false), 1500);
       }}
     >
-      {copied ? 'Copied' : 'Copy docs as Markdown'}
+      {copied ? (
+        'Copied'
+      ) : (
+        <>
+          Copy <span className="wide-only">docs as </span>Markdown
+        </>
+      )}
     </button>
   );
 }
@@ -67,6 +76,9 @@ export function App() {
       <header className="masthead">
         <span className="wordmark">penmarks</span>
         <div className="masthead-tools">
+          <a className="quiet-button" href={REPO}>
+            GitHub
+          </a>
           <CopyMarkdown />
           <label className="switch">
             <input
@@ -207,7 +219,9 @@ export function App() {
       </div>
 
       <footer className="colophon">
-        <span>MIT, v{version}</span>
+        <span>
+          MIT, <a href={NPM}>v{version} on npm</a>
+        </span>
         <span>
           Drawn with <a href="https://roughnotation.com">Rough Notation</a>, after the notes on{' '}
           <a href="https://benji.org/stageshow">benji.org</a>

@@ -1,0 +1,7 @@
+#!/bin/sh
+# The full check runs here, before every push, so CI doesn't have to.
+set -e
+pnpm typecheck
+pnpm test
+pnpm build
+pnpm build:site

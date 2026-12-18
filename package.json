@@ -2,6 +2,23 @@
   "name": "penmarks",
   "version": "0.1.0",
   "description": "Hand-drawn highlights, brackets, side notes and callouts for articles, in plain JS or React.",
+  "keywords": [
+    "annotations",
+    "highlight",
+    "margin notes",
+    "callouts",
+    "hand-drawn",
+    "rough-notation",
+    "react"
+  ],
+  "homepage": "https://kacperkwapisz.github.io/penmarks/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kacperkwapisz/penmarks.git"
+  },
+  "bugs": "https://github.com/kacperkwapisz/penmarks/issues",
+  "license": "MIT",
+  "author": "Kacper Kwapisz",
   "type": "module",
   "exports": {
     ".": {
@@ -22,7 +39,9 @@
     "build": "rm -rf dist && tsc -p tsconfig.build.json",
     "build:site": "vite build",
     "typecheck": "tsc -p tsconfig.json",
-    "prepublishOnly": "pnpm typecheck && pnpm build"
+    "test": "vitest run",
+    "prepublishOnly": "pnpm typecheck && pnpm test && pnpm build",
+    "prepare": "git config core.hooksPath .githooks || true"
   },
   "dependencies": {
     "rough-notation": "^0.5.1"
@@ -41,11 +60,14 @@
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
+    "jsdom": "^31.3.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "sugar-high": "^2.8.0",
     "typescript": "^7.1.2",
-    "vite": "^8.4.4"
+    "vite": "^8.4.4",
+    "vitest": "^5.1.2"
   },
-  "types": "./dist/index.d.ts"
+  "types": "./dist/index.d.ts",
+  "packageManager": "pnpm@10.18.1"
 }
