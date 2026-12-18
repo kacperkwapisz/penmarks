@@ -1,0 +1,45 @@
+/* Demo page styles, shared by the plain-JS and React demos. */
+
+@font-face {
+  font-family: "Biro Script Plus";
+  src: url("/fonts/BiroScriptPlus.woff2") format("woff2"), url("/fonts/BiroScriptPlus.woff") format("woff");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+body {
+  margin: 0;
+  background: #fcfcfc;
+  color: #1a1a1a;
+  font: 15px/1.6 Inter, system-ui, sans-serif;
+}
+article {
+  max-width: 550px;
+  margin: 0 auto;
+  padding: 96px 24px 50vh;
+  --mn-ink: #1a1a1a;
+}
+nav { display: flex; gap: 16px; font-size: 13px; }
+nav a { color: #999; text-decoration: none; }
+nav a[aria-current] { color: #1a1a1a; }
+h1 { font-size: 15px; font-weight: 500; margin: 64px 0 24px; }
+p { margin: 0 0 18px; }
+[data-note] { margin: 28px 0; }
+[data-note] p { margin: 0; }
+
+.mock {
+  margin: 28px 0;
+  padding: 18px;
+  border-radius: 10px;
+  background: #8ab8ee;
+  color: #0b3a75;
+  font: 12px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+.mock-head { display: flex; justify-content: space-between; letter-spacing: 0.08em; text-transform: uppercase; font-size: 10px; }
+.mock-title { font: 600 18px/1.2 Inter, system-ui, sans-serif; color: #062a57; margin: 18px 0 4px; }
+.mock-sub { opacity: 0.7; }
+.mock-buttons { display: inline-flex; gap: 8px; margin: 16px 0; }
+.mock-buttons span { padding: 6px 10px; border-radius: 6px; background: #0b3a75; color: #dbeaff; }
+.mock-chart { height: 110px; border-radius: 8px; background: linear-gradient(180deg, transparent 55%, rgba(11, 58, 117, 0.25) 55% 58%, transparent 58%), linear-gradient(90deg, rgba(11, 58, 117, 0.15), rgba(11, 58, 117, 0.35)); }
+.mock-foot { display: flex; justify-content: space-between; margin-top: 16px; font-size: 10px; opacity: 0.8; }

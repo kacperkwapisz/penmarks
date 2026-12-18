@@ -1,0 +1,35 @@
+{
+  "name": "margin-notes",
+  "version": "0.1.0",
+  "description": "Hand-drawn highlights, brackets, side notes and callouts for articles, in plain JS or React.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.js",
+    "./react": "./src/react.js"
+  },
+  "files": [
+    "src"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "dev": "vite --port 4817 --strictPort",
+    "build": "vite build"
+  },
+  "dependencies": {
+    "rough-notation": "^0.5.1"
+  },
+  "peerDependencies": {
+    "react": ">=18"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^6.3.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "vite": "^8.4.4"
+  }
+}
