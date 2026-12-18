@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>penmarks · plain JS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap" />
+  <link rel="stylesheet" href="/site/vanilla.css" />
+</head>
+<body>
+  <article>
+    <nav><a href="/">Home</a></nav>
+    <h1>penmarks</h1>
+    <p>Hand-drawn highlights, brackets and handwritten side notes. Each one draws when it scrolls into view. Scroll down to watch them, and resize the window to see the notes move from the margin to under the text.</p>
+    <p style="min-height: 70vh; color: #999">↓</p>
+
+    <h1>What the skill teaches</h1>
+    <p>The skill is built around one sentence:</p>
+
+    <div data-note="the whole skill, really">
+      <p><mark data-mark>It reads as a real product, simplified to what the viewer needs, framed with intent, and every motion has a cause.</mark></p>
+    </div>
+
+    <p>Faux UI from agents tends to go wrong in the same few ways. The most common are <span data-mark="underline">too much</span> (real words in every cell, packed tight), <span data-mark="circle">too little</span> (a wireframe that doesn't read as a product) and <span data-mark="box">boxed</span> (the whole window shrunk into a card, like a pasted screenshot).</p>
+
+    <p>Then there's <span data-mark="strike-through">flat</span>, where everything has the same weight, and <span data-mark="highlight" data-color="#c3fae8">bland</span>, where the brief's style never shows up.</p>
+
+    <h1>A note without a highlight</h1>
+
+    <div data-note="fair warning">
+      <p>It still may not nail it in one shot. The first pass is usually a big step up from what an agent makes on its own, but most demos still take me a few rounds of feedback.</p>
+    </div>
+
+    <h1>Callouts on a figure</h1>
+    <p>Mark parts of a figure with <code>data-callout</code>. Each one gets a loop, a line and a label beside the figure, or under it when there's no room.</p>
+
+    <figure data-callouts class="mock">
+      <div class="mock-head"><span data-callout="a header nobody reads">Billing · Overview · v2</span><span>Draft</span></div>
+      <div class="mock-title">Your plan</div>
+      <div class="mock-sub">Pro, billed monthly</div>
+      <div class="mock-buttons" data-callout="three buttons, all primary"><span>Upgrade</span><span>Change plan</span><span>Cancel</span></div>
+      <div class="mock-chart"></div>
+      <span data-callout="a chart with no numbers" data-at="50,62" data-r="22,10"></span>
+      <div class="mock-foot"><span data-callout="legal text in the footer">Prices exclude VAT. Terms apply.</span><span>© 2026</span></div>
+    </figure>
+
+    <h1>A note with rich content</h1>
+
+    <div data-note>
+      <p>Resize the window. When there's no room in the margin, the bracket moves under the paragraph and the note follows it.</p>
+      <span data-note-text>try it on <em>your</em> phone</span>
+    </div>
+  </article>
+
+  <script type="module">
+    import { init } from 'penmarks';
+    await document.fonts.ready;
+    init();
+  </script>
+</body>
+</html>

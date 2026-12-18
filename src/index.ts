@@ -29,16 +29,22 @@ import {
   injectStyles,
   labelStyle,
   resolveOptions,
-} from './core.js';
+  type CalloutParts,
+  type MarkSpec,
+  type MarkType,
+  type NoteParts,
+  type Options,
+} from './core';
 
-export { DEFAULTS } from './core.js';
+export { DEFAULTS } from './core';
+export type { MarkSpec, MarkType, Options } from './core';
 
-const num = (value) => (value == null || value === '' ? undefined : Number(value));
+const num = (value: string | undefined) => (value == null || value === '' ? undefined : Number(value));
 
-function markSpec(el) {
+function markSpec(el: HTMLElement): MarkSpec {
   const d = el.dataset;
   return {
-    type: d.mark || 'highlight',
+    type: (d.mark || 'highlight') as MarkType,
     color: d.color,
     strokeWidth: num(d.strokeWidth),
     padding: num(d.padding),
@@ -48,8 +54,8 @@ function markSpec(el) {
 }
 
 // Puts the mark in a position: relative span so its drawing moves with the text.
-function anchorMark(el) {
-  if (el.parentElement.classList.contains('pm-mark')) return;
+function anchorMark(el: HTMLElement): void {
+  if (el.parentElement?.classList.contains('pm-mark')) return;
   const anchor = document.createElement('span');
   anchor.className = 'pm-mark';
   el.replaceWith(anchor);
@@ -57,9 +63,9 @@ function anchorMark(el) {
 }
 
 // Wraps the note's content in .pm-body and adds the handwritten .pm-note.
-function prepareNote(wrapper) {
-  let body = wrapper.querySelector(':scope > .pm-body');
-  let note = wrapper.querySelector(':scope > .pm-note');
+function prepareNote(wrapper: HTMLElement): NoteParts {
+  let body = wrapper.querySelector<HTMLElement>(':scope > .pm-body');
+  let note = wrapper.querySelector<HTMLElement>(':scope > .pm-note');
   if (body && note) return { wrapper, body, note };
 
   const custom = wrapper.querySelector(':scope > [data-note-text]');
@@ -69,7 +75,7 @@ function prepareNote(wrapper) {
     note.append(...custom.childNodes);
     custom.remove();
   } else {
-    note.textContent = wrapper.dataset.note;
+    note.textContent = wrapper.dataset.note ?? '';
   }
 
   body = document.createElement('div');
@@ -80,8 +86,8 @@ function prepareNote(wrapper) {
 }
 
 // Wraps the figure in .pm-callouts, adds the drawing layer and one label per callout.
-function prepareCallouts(frame) {
-  let container = frame.parentElement;
+function prepareCallouts(frame: HTMLElement): CalloutParts {
+  let container = frame.parentElement as HTMLElement;
   if (!container.classList.contains('pm-callouts')) {
     container = document.createElement('div');
     container.className = 'pm-callouts';
@@ -96,12 +102,12 @@ function prepareCallouts(frame) {
   svg.setAttribute('aria-hidden', 'true');
   frame.append(svg);
 
-  const targets = [...frame.querySelectorAll('[data-callout]')];
+  const targets = [...frame.querySelectorAll<HTMLElement>('[data-callout]')];
   const labels = targets.map((target, i) => {
     const label = document.createElement('span');
     label.className = 'pm-callout-label';
-    label.textContent = target.dataset.callout;
-    for (const [key, value] of Object.entries(labelStyle(i))) label.style.setProperty(key, value);
+    label.textContent = target.dataset.callout ?? '';
+    for (const [key, value] of Object.entries(labelStyle(i))) label.style.setProperty(key, String(value));
     container.append(label);
     return label;
   });
@@ -109,19 +115,20 @@ function prepareCallouts(frame) {
   return { container, frame, svg, getTargets: () => targets, getLabels: () => labels };
 }
 
-export function init(root = document, options = {}) {
+/** Draws every data-mark, data-note and data-callouts element under root. */
+export function init(root: ParentNode = document, options: Partial<Options> = {}): { destroy: () => void } {
   const o = resolveOptions(options);
   injectStyles();
-  const cleanups = [];
+  const cleanups: (() => void)[] = [];
 
-  for (const el of root.querySelectorAll('[data-mark]')) {
+  for (const el of root.querySelectorAll<HTMLElement>('[data-mark]')) {
     anchorMark(el);
     cleanups.push(attachMark(el, markSpec(el), o));
   }
-  for (const wrapper of root.querySelectorAll('[data-note]')) {
+  for (const wrapper of root.querySelectorAll<HTMLElement>('[data-note]')) {
     cleanups.push(attachNote(prepareNote(wrapper), o));
   }
-  for (const frame of root.querySelectorAll('[data-callouts]')) {
+  for (const frame of root.querySelectorAll<HTMLElement>('[data-callouts]')) {
     cleanups.push(attachCallouts(prepareCallouts(frame), o));
   }
 

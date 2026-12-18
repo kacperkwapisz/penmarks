@@ -3,9 +3,45 @@
 // marks and brackets is done by Rough Notation (MIT, https://roughnotation.com).
 
 import { annotate } from 'rough-notation';
+import type { RoughAnnotation, RoughAnnotationType, RoughPadding } from 'rough-notation/lib/model';
+
+export type MarkType = Exclude<RoughAnnotationType, 'bracket'>;
+
+/** Per-mark settings. Anything left out comes from the options. */
+export interface MarkSpec {
+  type?: MarkType;
+  color?: string;
+  strokeWidth?: number;
+  padding?: RoughPadding;
+  iterations?: number;
+  /** Drawing time in ms. */
+  duration?: number;
+}
+
+export type Options = typeof DEFAULTS;
+export type NoteLayout = 'side' | 'below';
+type Cleanup = () => void;
+
 
 // Timings, padding and colours follow benji.org's notes.
-export const DEFAULTS = {
+export const DEFAULTS: {
+  highlightColor: string;
+  markColors: string[];
+  bracketColor: string;
+  bracketStrokeWidth: number;
+  markStrokeWidth: number;
+  bracketDuration: number;
+  highlightDuration: number;
+  markDuration: number;
+  wide: number;
+  gap: number;
+  noteWidth: number;
+  minNoteWidth: number;
+  edge: number;
+  threshold: number;
+  noteDelay: number;
+  animate: boolean;
+} = {
   highlightColor: '#ffd43b',
   // Single marks without data-color take one of these, picked by text length.
   markColors: ['rgb(255,0,170)', 'rgb(0,255,170)', 'rgb(255,170,0)', 'rgb(0,170,255)', 'rgb(170,0,255)', 'rgb(170,255,0)'],
@@ -105,6 +141,7 @@ const CSS = `
   font-size: 1.3rem;
   line-height: 1.1;
   color: var(--pm-ink, #e8345c);
+  user-select: none;
   opacity: 0;
 }
 :where([data-on] > .pm-callout-label) {
@@ -131,14 +168,14 @@ export function injectStyles() {
 }
 
 
-export function resolveOptions(options = {}) {
+export function resolveOptions(options: Partial<Options> = {}): Options {
   const o = { ...DEFAULTS, ...options };
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) o.animate = false;
   return o;
 }
 
 // Calls back once, the first time the element is on screen.
-export function whenVisible(el, callback, observerOptions) {
+export function whenVisible(el: Element, callback: () => void, observerOptions?: IntersectionObserverInit): Cleanup {
   const io = new IntersectionObserver((entries) => {
     if (!entries.some((e) => e.isIntersecting)) return;
     io.disconnect();
@@ -150,11 +187,11 @@ export function whenVisible(el, callback, observerOptions) {
 
 // ---- Marks: highlight, underline, circle, box, strike-through, crossed-off.
 
-export function markPadding(o) {
+export function markPadding(o: Options): [number, number] {
   return window.innerWidth > o.wide ? [4, 6] : [6, 4];
 }
 
-export function markConfig(spec, text, o) {
+export function markConfig(spec: MarkSpec, text: string, o: Options) {
   const type = spec.type || 'highlight';
   const isHighlight = type === 'highlight';
   const palette = o.markColors;
@@ -172,7 +209,7 @@ export function markConfig(spec, text, o) {
 
 // Draws a mark when it scrolls into view. The element must sit inside a
 // .pm-mark span, so the drawing moves with the text when the page reflows.
-export function attachMark(el, spec, o) {
+export function attachMark(el: HTMLElement, spec: MarkSpec, o: Options): Cleanup {
   const mark = annotate(el, markConfig(spec, el.textContent, o));
   const stop = whenVisible(el, () => mark.show(), { threshold: o.threshold });
 
@@ -205,7 +242,7 @@ export function attachMark(el, spec, o) {
 // ---- Notes: a bracket beside or under a block, with a handwritten note.
 
 // Puts the note beside the text when it fits in the window, under it otherwise.
-export function chooseNoteLayout(wrapper, o) {
+export function chooseNoteLayout(wrapper: HTMLElement, o: Options): NoteLayout {
   const rect = wrapper.getBoundingClientRect();
   const viewport = document.documentElement.clientWidth;
   const room = viewport - o.edge - (rect.right + o.gap);
@@ -218,7 +255,7 @@ export function chooseNoteLayout(wrapper, o) {
   return layout;
 }
 
-export function createBracket(body, layout, o) {
+export function createBracket(body: HTMLElement, layout: NoteLayout, o: Options): RoughAnnotation {
   const side = layout === 'side';
   return annotate(body, {
     type: 'bracket',
@@ -232,9 +269,18 @@ export function createBracket(body, layout, o) {
 }
 
 // Expects a [data-note] wrapper holding .pm-body (the text) and .pm-note.
-export function attachNote({ wrapper, body, note }, o) {
+export interface NoteParts {
+  /** The [data-note] element. */
+  wrapper: HTMLElement;
+  /** The .pm-body element around the annotated text. */
+  body: HTMLElement;
+  /** The .pm-note element with the handwriting. */
+  note: HTMLElement;
+}
+
+export function attachNote({ wrapper, body, note }: NoteParts, o: Options): Cleanup {
   let layout = chooseNoteLayout(wrapper, o);
-  let bracket = null;
+  let bracket: RoughAnnotation | null = null;
   let shown = false;
 
   const draw = () => {
@@ -291,15 +337,17 @@ export function attachNote({ wrapper, body, note }, o) {
 // ---- Callouts: hand-drawn loops around parts of a figure, each with a
 // leader line to a handwritten label beside it. Shapes follow benji.org.
 
-const fmt = (n) => n.toFixed(1);
+const fmt = (n: number) => n.toFixed(1);
 
 // Two sine waves, so every loop and line wobbles a little differently.
-export function wobble(seed) {
+export function wobble(seed: number): (t: number) => number {
   return (t) => 0.9 * Math.sin(9 * t + seed) + 0.5 * Math.sin(23 * t + 2.3 * seed);
 }
 
 // Joins points with quadratic curves through their midpoints.
-export function smoothPath(points) {
+type Point = [number, number];
+
+export function smoothPath(points: Point[]): string {
   let d = `M${fmt(points[0][0])},${fmt(points[0][1])}`;
   for (let i = 1; i < points.length - 1; i++) {
     const [x, y] = points[i];
@@ -311,8 +359,8 @@ export function smoothPath(points) {
 }
 
 // Fixed per-label randomness: a small sideways offset, a gap and a tilt.
-export function jitter(i) {
-  const rand = (k) => {
+export function jitter(i: number): { dx: number; dy: number; tilt: number } {
+  const rand = (k: number) => {
     const v = 43758.5453 * Math.sin(12.9898 * i + 78.233 * k);
     return v - Math.floor(v);
   };
@@ -325,9 +373,9 @@ export function jitter(i) {
 
 // A squarish ellipse that goes round a little more than once, so its ends
 // overlap the way a pen loop does.
-export function loopPath(cx, cy, rx, ry, seed) {
+export function loopPath(cx: number, cy: number, rx: number, ry: number, seed: number): string {
   const noise = wobble(seed);
-  const points = [];
+  const points: Point[] = [];
   for (let k = 0; k <= 64; k++) {
     const t = k / 64;
     const angle = t * Math.PI * 2.18 + seed;
@@ -343,7 +391,15 @@ export function loopPath(cx, cy, rx, ry, seed) {
 }
 
 // A bowed line from the label to just outside the loop, ending in a hook.
-export function leadPath(x0, y0, cx, cy, rx, ry, seed) {
+export function leadPath(
+  x0: number,
+  y0: number,
+  cx: number,
+  cy: number,
+  rx: number,
+  ry: number,
+  seed: number,
+): string {
   const angle = Math.atan2((y0 - cy) / ry, (x0 - cx) / rx);
   const ex = cx + Math.cos(angle) * rx * 1.12;
   const ey = cy + Math.sin(angle) * ry * 1.12;
@@ -355,7 +411,7 @@ export function leadPath(x0, y0, cx, cy, rx, ry, seed) {
   const qy = y0 + dy / 2 + (dx / len) * bow;
   const noise = wobble(seed);
   const steps = Math.max(8, Math.round(len / 12));
-  const points = [];
+  const points: Point[] = [];
   for (let k = 0; k <= steps; k++) {
     const t = k / steps;
     const x = (1 - t) ** 2 * x0 + 2 * (1 - t) * t * qx + t * t * ex;
@@ -373,7 +429,7 @@ export function leadPath(x0, y0, cx, cy, rx, ry, seed) {
 }
 
 // CSS variables for a callout label's fixed tilt and offset.
-export function labelStyle(i) {
+export function labelStyle(i: number): Record<string, string | number> {
   const j = jitter(i);
   return { '--i': i, '--dx': `${j.dx}px`, '--tilt': `${j.tilt}deg` };
 }
@@ -381,16 +437,38 @@ export function labelStyle(i) {
 let calloutCount = 0;
 
 // Puts labels beside the figure when the widest fits in the window.
-export function chooseCalloutLayout(c, o) {
+interface CalloutFrame {
+  /** The .pm-callouts element around the figure and its labels. */
+  container: HTMLElement;
+  /** The figure itself ([data-callouts]). */
+  frame: HTMLElement;
+  /** The svg.pm-ink drawing layer inside the figure. */
+  svg: SVGSVGElement;
+}
+
+interface CalloutDrawing extends CalloutFrame {
+  id: string;
+  targets: HTMLElement[];
+  labels: (HTMLElement | null | undefined)[];
+}
+
+interface Region {
+  cx: number;
+  cy: number;
+  rx: number;
+  ry: number;
+}
+
+export function chooseCalloutLayout(c: CalloutDrawing, o: Options): NoteLayout {
   c.container.dataset.calloutLayout = 'side';
-  const widest = Math.max(0, ...c.labels.map((l) => l.offsetWidth + 22 + 14));
+  const widest = Math.max(0, ...c.labels.map((l) => (l?.offsetWidth ?? 0) + 22 + 14));
   const room = document.documentElement.clientWidth - o.edge - c.frame.getBoundingClientRect().right;
   const layout = room >= widest ? 'side' : 'below';
   c.container.dataset.calloutLayout = layout;
   return layout;
 }
 
-export function drawCallouts(c, o) {
+export function drawCallouts(c: CalloutDrawing, o: Options): void {
   // Wait until every callout has its label (React renders labels a pass later).
   if (!c.targets.length || c.labels.length !== c.targets.length || c.labels.some((l) => !l)) return;
   const layout = chooseCalloutLayout(c, o);
@@ -403,7 +481,8 @@ export function drawCallouts(c, o) {
   const frameTop = c.frame.offsetTop + c.frame.clientTop;
   c.container.style.setProperty('--pm-frame-right', `${c.frame.offsetLeft + c.frame.offsetWidth}px`);
 
-  const regions = c.targets.map((target) => {
+  const labels = c.labels as HTMLElement[];
+  const regions = c.targets.map((target): Region => {
     const at = target.dataset.at?.split(',').map(Number);
     const r = target.dataset.r?.split(',').map(Number);
     let region;
@@ -425,7 +504,7 @@ export function drawCallouts(c, o) {
   });
 
   // Labels sit level with their loop, pushed down where they'd overlap.
-  const placed = c.labels.map((label, i) => ({ i, label, y: regions[i].cy, top: 0 }));
+  const placed = labels.map((label, i) => ({ i, label, y: regions[i].cy, top: 0 }));
   if (layout === 'side') {
     const byY = [...placed].sort((a, b) => a.y - b.y);
     byY.forEach((p, k) => {
@@ -459,7 +538,14 @@ export function drawCallouts(c, o) {
 
 // Expects .pm-callouts holding the figure (frame) and its labels, with an
 // svg.pm-ink inside the figure. Targets and labels are read on every draw.
-export function attachCallouts({ container, frame, svg, getTargets, getLabels }, o) {
+export interface CalloutParts extends CalloutFrame {
+  /** The elements marked with data-callout, read on every draw. */
+  getTargets: () => HTMLElement[];
+  /** One label element per target, in the same order. */
+  getLabels: () => (HTMLElement | null | undefined)[];
+}
+
+export function attachCallouts({ container, frame, svg, getTargets, getLabels }: CalloutParts, o: Options): Cleanup {
   const id = `pm-pen-${++calloutCount}`;
   if (!o.animate) container.classList.add('pm-still');
   const draw = () => drawCallouts({ container, frame, svg, id, targets: getTargets(), labels: getLabels() }, o);
