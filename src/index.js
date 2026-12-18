@@ -1,4 +1,4 @@
-// margin-notes for plain JavaScript: reads data attributes and draws.
+// penmarks for plain JavaScript: reads data attributes and draws.
 //
 //   <div data-note="the whole skill, really">
 //     <p><mark data-mark>The sentence to highlight.</mark></p>
@@ -15,12 +15,12 @@
 //     <span data-callout="a chart" data-at="50,62" data-r="22,10"></span>
 //   </figure>
 //
-//   import { init } from 'margin-notes';
+//   import { init } from 'penmarks';
 //   await document.fonts.ready; // measure after web fonts change the layout
 //   const notes = init();       // init(root, options); notes.destroy() undoes it
 //
-// The handwriting font is the CSS variable --mn-font, then "Biro Script Plus",
-// then Caveat. Other variables: --mn-font-size, --mn-color, --mn-ink.
+// The handwriting font is the CSS variable --pm-font, then "Biro Script Plus",
+// then Caveat. Other variables: --pm-font-size, --pm-color, --pm-ink.
 
 import {
   attachCallouts,
@@ -49,22 +49,22 @@ function markSpec(el) {
 
 // Puts the mark in a position: relative span so its drawing moves with the text.
 function anchorMark(el) {
-  if (el.parentElement.classList.contains('mn-mark')) return;
+  if (el.parentElement.classList.contains('pm-mark')) return;
   const anchor = document.createElement('span');
-  anchor.className = 'mn-mark';
+  anchor.className = 'pm-mark';
   el.replaceWith(anchor);
   anchor.append(el);
 }
 
-// Wraps the note's content in .mn-body and adds the handwritten .mn-note.
+// Wraps the note's content in .pm-body and adds the handwritten .pm-note.
 function prepareNote(wrapper) {
-  let body = wrapper.querySelector(':scope > .mn-body');
-  let note = wrapper.querySelector(':scope > .mn-note');
+  let body = wrapper.querySelector(':scope > .pm-body');
+  let note = wrapper.querySelector(':scope > .pm-note');
   if (body && note) return { wrapper, body, note };
 
   const custom = wrapper.querySelector(':scope > [data-note-text]');
   note = document.createElement('div');
-  note.className = 'mn-note';
+  note.className = 'pm-note';
   if (custom) {
     note.append(...custom.childNodes);
     custom.remove();
@@ -73,33 +73,33 @@ function prepareNote(wrapper) {
   }
 
   body = document.createElement('div');
-  body.className = 'mn-body';
+  body.className = 'pm-body';
   body.append(...wrapper.childNodes);
   wrapper.append(body, note);
   return { wrapper, body, note };
 }
 
-// Wraps the figure in .mn-callouts, adds the drawing layer and one label per callout.
+// Wraps the figure in .pm-callouts, adds the drawing layer and one label per callout.
 function prepareCallouts(frame) {
   let container = frame.parentElement;
-  if (!container.classList.contains('mn-callouts')) {
+  if (!container.classList.contains('pm-callouts')) {
     container = document.createElement('div');
-    container.className = 'mn-callouts';
+    container.className = 'pm-callouts';
     frame.replaceWith(container);
     container.append(frame);
   }
-  container.querySelectorAll(':scope > .mn-callout-label').forEach((l) => l.remove());
-  frame.querySelector(':scope > .mn-ink')?.remove();
+  container.querySelectorAll(':scope > .pm-callout-label').forEach((l) => l.remove());
+  frame.querySelector(':scope > .pm-ink')?.remove();
 
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  svg.setAttribute('class', 'mn-ink');
+  svg.setAttribute('class', 'pm-ink');
   svg.setAttribute('aria-hidden', 'true');
   frame.append(svg);
 
   const targets = [...frame.querySelectorAll('[data-callout]')];
   const labels = targets.map((target, i) => {
     const label = document.createElement('span');
-    label.className = 'mn-callout-label';
+    label.className = 'pm-callout-label';
     label.textContent = target.dataset.callout;
     for (const [key, value] of Object.entries(labelStyle(i))) label.style.setProperty(key, value);
     container.append(label);

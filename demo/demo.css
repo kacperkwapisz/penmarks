@@ -18,7 +18,7 @@ article {
   max-width: 550px;
   margin: 0 auto;
   padding: 96px 24px 50vh;
-  --mn-ink: #1a1a1a;
+  --pm-ink: #1a1a1a;
 }
 nav { display: flex; gap: 16px; font-size: 13px; }
 nav a { color: #999; text-decoration: none; }

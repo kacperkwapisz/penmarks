@@ -1,4 +1,4 @@
-// margin-notes core: the drawing and layout shared by the plain-JS version
+// penmarks core: the drawing and layout shared by the plain-JS version
 // (index.js) and the React components (react.js). Drawing of highlights,
 // marks and brackets is done by Rough Notation (MIT, https://roughnotation.com).
 
@@ -32,43 +32,43 @@ export const DEFAULTS = {
   animate: true,
 };
 
-const STYLE_ID = 'margin-notes-style';
+const STYLE_ID = 'penmarks-style';
 
 const CSS = `
 :where([data-note]) { position: relative; }
 :where(mark[data-mark]) { background: none; color: inherit; }
-:where(.mn-mark) { position: relative; }
-:where(.mn-note) {
-  font-family: var(--mn-font, "Biro Script Plus", "BiroScriptPlus", "Caveat", cursive);
+:where(.pm-mark) { position: relative; }
+:where(.pm-note) {
+  font-family: var(--pm-font, "Biro Script Plus", "BiroScriptPlus", "Caveat", cursive);
   font-feature-settings: "ss03" on;
-  font-size: var(--mn-font-size, 1.375rem);
+  font-size: var(--pm-font-size, 1.375rem);
   line-height: 0.95;
   letter-spacing: -0.0025rem;
-  color: var(--mn-color, #4a4a4a);
+  color: var(--pm-color, #4a4a4a);
   text-wrap: balance;
   user-select: none;
   opacity: 0;
   transition: opacity 400ms ease-out;
 }
-:where(.mn-note.mn-shown) { opacity: 1; }
-:where([data-note-layout="side"] > .mn-note) {
+:where(.pm-note.pm-shown) { opacity: 1; }
+:where([data-note-layout="side"] > .pm-note) {
   position: absolute;
   top: 50%;
-  left: calc(100% + var(--mn-gap));
-  width: var(--mn-note-w);
+  left: calc(100% + var(--pm-gap));
+  width: var(--pm-note-w);
   transform: translateY(-50%);
   text-align: left;
 }
-:where([data-note-layout="below"] > .mn-note) {
+:where([data-note-layout="below"] > .pm-note) {
   position: relative;
   padding-top: 1.5rem;
   margin: 0 auto;
-  max-width: var(--mn-note-w);
+  max-width: var(--pm-note-w);
   text-align: center;
 }
 
-:where([data-callouts], .mn-callouts) { position: relative; }
-:where(.mn-ink) {
+:where([data-callouts], .pm-callouts) { position: relative; }
+:where(.pm-ink) {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -76,50 +76,50 @@ const CSS = `
   overflow: visible;
   pointer-events: none;
 }
-:where(.mn-ink path) {
+:where(.pm-ink path) {
   fill: none;
-  stroke: var(--mn-ink, #e8345c);
+  stroke: var(--pm-ink, #e8345c);
   stroke-width: 1.15;
   stroke-linecap: round;
   stroke-linejoin: round;
   stroke-dasharray: 1;
   stroke-dashoffset: 1;
 }
-:where(.mn-ink path[data-lead]) { stroke-width: 0.85; stroke-opacity: 0.6; }
-:where([data-on] .mn-ink path) {
+:where(.pm-ink path[data-lead]) { stroke-width: 0.85; stroke-opacity: 0.6; }
+:where([data-on] .pm-ink path) {
   stroke-dashoffset: 0;
   transition: stroke-dashoffset 0.6s cubic-bezier(0.4, 0, 0.2, 1) calc(var(--i) * 0.45s + 0.55s);
 }
-:where([data-on] .mn-ink path[data-lead]) {
+:where([data-on] .pm-ink path[data-lead]) {
   transition-duration: 0.3s;
   transition-delay: calc(var(--i) * 0.45s + 0.25s);
 }
-:where(.mn-callout-label) {
+:where(.pm-callout-label) {
   position: absolute;
-  left: calc(var(--mn-frame-right, 100%) + 22px + var(--dx, 0px));
+  left: calc(var(--pm-frame-right, 100%) + 22px + var(--dx, 0px));
   white-space: nowrap;
   transform: rotate(var(--tilt, 0deg));
   transform-origin: 0 12px;
-  font-family: var(--mn-font, "Biro Script Plus", "BiroScriptPlus", "Caveat", cursive);
+  font-family: var(--pm-font, "Biro Script Plus", "BiroScriptPlus", "Caveat", cursive);
   font-feature-settings: "ss03" on;
   font-size: 1.3rem;
   line-height: 1.1;
-  color: var(--mn-ink, #e8345c);
+  color: var(--pm-ink, #e8345c);
   opacity: 0;
 }
-:where([data-on] > .mn-callout-label) {
+:where([data-on] > .pm-callout-label) {
   opacity: 1;
   transition: opacity 0.35s ease calc(var(--i) * 0.45s + 0.15s);
 }
-:where([data-callout-layout="below"] .mn-ink path[data-lead]) { display: none; }
-:where([data-callout-layout="below"] > .mn-callout-label) {
+:where([data-callout-layout="below"] .pm-ink path[data-lead]) { display: none; }
+:where([data-callout-layout="below"] > .pm-callout-label) {
   position: static;
   display: inline-block;
   margin: 0.5rem 1rem 0 0;
   font-size: 1.15rem;
   transform: none;
 }
-:where(.mn-still, .mn-still *) { transition: none !important; }
+:where(.pm-still, .pm-still *) { transition: none !important; }
 `;
 
 export function injectStyles() {
@@ -171,7 +171,7 @@ export function markConfig(spec, text, o) {
 }
 
 // Draws a mark when it scrolls into view. The element must sit inside a
-// .mn-mark span, so the drawing moves with the text when the page reflows.
+// .pm-mark span, so the drawing moves with the text when the page reflows.
 export function attachMark(el, spec, o) {
   const mark = annotate(el, markConfig(spec, el.textContent, o));
   const stop = whenVisible(el, () => mark.show(), { threshold: o.threshold });
@@ -211,8 +211,8 @@ export function chooseNoteLayout(wrapper, o) {
   const room = viewport - o.edge - (rect.right + o.gap);
   const side = room >= o.minNoteWidth;
   const width = side ? Math.min(o.noteWidth, room) : Math.min(o.noteWidth * 1.25, rect.width);
-  wrapper.style.setProperty('--mn-gap', `${o.gap}px`);
-  wrapper.style.setProperty('--mn-note-w', `${Math.floor(width)}px`);
+  wrapper.style.setProperty('--pm-gap', `${o.gap}px`);
+  wrapper.style.setProperty('--pm-note-w', `${Math.floor(width)}px`);
   const layout = side ? 'side' : 'below';
   wrapper.dataset.noteLayout = layout;
   return layout;
@@ -231,7 +231,7 @@ export function createBracket(body, layout, o) {
   });
 }
 
-// Expects a [data-note] wrapper holding .mn-body (the text) and .mn-note.
+// Expects a [data-note] wrapper holding .pm-body (the text) and .pm-note.
 export function attachNote({ wrapper, body, note }, o) {
   let layout = chooseNoteLayout(wrapper, o);
   let bracket = null;
@@ -249,7 +249,7 @@ export function attachNote({ wrapper, body, note }, o) {
       shown = true;
       draw();
       note.style.transitionDelay = o.animate ? `${o.noteDelay}ms` : '0ms';
-      note.classList.add('mn-shown');
+      note.classList.add('pm-shown');
     },
     { threshold: o.threshold },
   );
@@ -401,7 +401,7 @@ export function drawCallouts(c, o) {
   const originX = frameRect.left + c.frame.clientLeft;
   const originY = frameRect.top + c.frame.clientTop;
   const frameTop = c.frame.offsetTop + c.frame.clientTop;
-  c.container.style.setProperty('--mn-frame-right', `${c.frame.offsetLeft + c.frame.offsetWidth}px`);
+  c.container.style.setProperty('--pm-frame-right', `${c.frame.offsetLeft + c.frame.offsetWidth}px`);
 
   const regions = c.targets.map((target) => {
     const at = target.dataset.at?.split(',').map(Number);
@@ -457,11 +457,11 @@ export function drawCallouts(c, o) {
   c.svg.innerHTML = html;
 }
 
-// Expects .mn-callouts holding the figure (frame) and its labels, with an
-// svg.mn-ink inside the figure. Targets and labels are read on every draw.
+// Expects .pm-callouts holding the figure (frame) and its labels, with an
+// svg.pm-ink inside the figure. Targets and labels are read on every draw.
 export function attachCallouts({ container, frame, svg, getTargets, getLabels }, o) {
-  const id = `mn-pen-${++calloutCount}`;
-  if (!o.animate) container.classList.add('mn-still');
+  const id = `pm-pen-${++calloutCount}`;
+  if (!o.animate) container.classList.add('pm-still');
   const draw = () => drawCallouts({ container, frame, svg, id, targets: getTargets(), labels: getLabels() }, o);
   draw();
 

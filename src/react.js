@@ -1,8 +1,8 @@
 'use client';
 
-// margin-notes for React.
+// penmarks for React.
 //
-//   import { Note, Mark, Callouts, Callout } from 'margin-notes/react';
+//   import { Note, Mark, Callouts, Callout } from 'penmarks/react';
 //
 //   <Note note="the whole skill, really">
 //     <p><Mark>The sentence to highlight.</Mark></p>
@@ -33,7 +33,7 @@ export function Mark({ type, color, strokeWidth, padding, iterations, duration, 
     const spec = { type, color, strokeWidth, padding, iterations, duration };
     return attachMark(ref.current, spec, resolveOptions(options));
   }, [type, color, strokeWidth, paddingKey, iterations, duration, optionsKey]);
-  return h('span', { className: 'mn-mark' }, h(as, { ...rest, ref }, children));
+  return h('span', { className: 'pm-mark' }, h(as, { ...rest, ref }, children));
 }
 
 export function Note({ note, options, as = 'div', children, ...rest }) {
@@ -48,8 +48,8 @@ export function Note({ note, options, as = 'div', children, ...rest }) {
   return h(
     as,
     { ...rest, ref: wrapper, 'data-note': '' },
-    h('div', { className: 'mn-body', ref: body }, children),
-    h('div', { className: 'mn-note', ref: noteEl }, note),
+    h('div', { className: 'pm-body', ref: body }, children),
+    h('div', { className: 'pm-note', ref: noteEl }, note),
   );
 }
 
@@ -95,14 +95,14 @@ export function Callouts({ options, as = 'div', children, ...rest }) {
 
   return h(
     'div',
-    { className: 'mn-callouts', ref: container },
-    h(as, { ...rest, ref: frame, 'data-callouts': '' }, children, h('svg', { ref: svg, className: 'mn-ink', 'aria-hidden': true })),
+    { className: 'pm-callouts', ref: container },
+    h(as, { ...rest, ref: frame, 'data-callouts': '' }, children, h('svg', { ref: svg, className: 'pm-ink', 'aria-hidden': true })),
     labels.map((label, i) =>
       h(
         'span',
         {
           key: i,
-          className: 'mn-callout-label',
+          className: 'pm-callout-label',
           style: labelStyle(i),
           ref: (el) => {
             labelEls.current[i] = el;

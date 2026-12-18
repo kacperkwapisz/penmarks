@@ -1,5 +1,5 @@
 {
-  "name": "margin-notes",
+  "name": "penmarks",
   "version": "0.1.0",
   "description": "Hand-drawn highlights, brackets, side notes and callouts for articles, in plain JS or React.",
   "type": "module",

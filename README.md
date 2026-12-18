@@ -1,4 +1,4 @@
-# margin-notes
+# penmarks
 
 Hand-drawn highlights, brackets, side notes and figure callouts for articles, in plain JavaScript or React. Highlights, marks and brackets are drawn with [Rough Notation](https://roughnotation.com); callout loops and leader lines are drawn by this package.
 
@@ -18,7 +18,7 @@ Hand-drawn highlights, brackets, side notes and figure callouts for articles, in
 </figure>
 
 <script type="module">
-  import { init } from 'margin-notes';
+  import { init } from 'penmarks';
   await document.fonts.ready;
   const notes = init(); // notes.destroy() removes the drawings
 </script>
@@ -27,7 +27,7 @@ Hand-drawn highlights, brackets, side notes and figure callouts for articles, in
 ## React
 
 ```jsx
-import { Note, Mark, Callouts, Callout } from 'margin-notes/react';
+import { Note, Mark, Callouts, Callout } from 'penmarks/react';
 
 <Note note="the whole skill, really">
   <p><Mark>The sentence to highlight.</Mark></p>
@@ -49,11 +49,11 @@ The components are client components (`'use client'`).
 - Per mark: `color`, `duration`, `padding`, `strokeWidth`, `iterations` (`data-*` attributes in plain JS, props in React).
 - Per callout: `at` and `r` place a loop by percentage of the figure instead of around an element; `pad` sets its distance from the element (default 6px).
 - `init(root, options)` and every component's `options` prop take the settings in `DEFAULTS` (`src/core.js`).
-- CSS variables: `--mn-font`, `--mn-font-size`, `--mn-color` (side notes), `--mn-ink` (callouts).
+- CSS variables: `--pm-font`, `--pm-font-size`, `--pm-color` (side notes), `--pm-ink` (callouts).
 
 ## Font
 
-Notes and callout labels use `--mn-font`, falling back to "Biro Script Plus", then Caveat, then any cursive font. Load the font yourself with `@font-face`; the demo's copy lives in `public/fonts/` and is not part of the package (`files` in `package.json` only ships `src/`).
+Notes and callout labels use `--pm-font`, falling back to "Biro Script Plus", then Caveat, then any cursive font. Load the font yourself with `@font-face`; the demo's copy lives in `public/fonts/` and is not part of the package (`files` in `package.json` only ships `src/`).
 
 ## Demo
 

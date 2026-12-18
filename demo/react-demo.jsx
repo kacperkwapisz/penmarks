@@ -9,7 +9,7 @@ function Demo() {
         <a href="/">Plain JS</a>
         <a href="/react.html" aria-current="page">React</a>
       </nav>
-      <h1>margin-notes in React</h1>
+      <h1>penmarks in React</h1>
       <p>
         The same page, built with the React components. Scroll down to watch them, and resize the window to see the
         notes move from the margin to under the text.
